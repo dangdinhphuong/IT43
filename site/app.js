@@ -27,7 +27,7 @@
   };
   /* Kịch bản demo theo slide và hai persona */
   const SCENARIOS = {
-    slide: { budget: ['10 - 15 triệu VNĐ'], needs: ['Chụp ảnh & Quay video', 'Làm việc & Đa nhiệm'], priority: ['Camera & Chất lượng ảnh', 'Pin & Thời lượng sử dụng'] },
+    slide: { demo: true, budget: ['10 - 15 triệu VNĐ'], needs: ['Chụp ảnh & Quay video', 'Làm việc & Đa nhiệm'], priority: ['Camera & Chất lượng ảnh', 'Pin & Thời lượng sử dụng'] },
     minh: { min: '7000000', max: '12000000', needs: ['Làm việc & Đa nhiệm'], priority: ['Pin & Thời lượng sử dụng', 'Hiệu năng & Đa nhiệm'], os: ['Android'] },
     me: { min: '4000000', max: '6000000', needs: ['Tác vụ cơ bản & Nghe gọi'], priority: ['Độ bền & Hỗ trợ lâu dài', 'Gọn nhẹ & Dễ sử dụng'], user: 'Bố mẹ / Lớn tuổi' }
   };
@@ -43,6 +43,7 @@
     if (!s.os.length) s.os = DEFAULTS.os;
     ['min', 'max'].forEach(k => s[k] = /^\d{1,11}$/.test(raw[k]) ? String(raw[k]) : '');
     if (CHOICES.user.includes(raw.user)) s.user = raw.user;
+    s.demo = raw.demo === true;
     return s;
   }
   let state = clean(store.get('it43'));
@@ -96,10 +97,10 @@
   const osOk = (p, s) => s.os[0] === CHOICES.os[2] || s.os[0].startsWith(p.os);
 
   const phrase = {
-    camera: p => `Camera ${p.cam}, hợp nhu cầu chụp ảnh`,
-    pin: p => `Pin ${p.battery.toLocaleString('vi-VN')} mAh, dùng khoảng ${num(p.days)} ngày`,
+    camera: p => `${p.cam.includes('camera') ? '' : 'Camera '}${p.cam}, hợp nhu cầu chụp ảnh`,
+    pin: p => `Pin ${p.battery.toLocaleString('vi-VN')} mAh${p.days ? `, dùng khoảng ${num(p.days)} ngày` : ''}`,
     perf: p => `${p.chip} · ${p.ram.split('/')[0]} RAM, mở nhiều ứng dụng vẫn mượt`,
-    support: p => `Được cập nhật phần mềm khoảng ${p.years} năm`,
+    support: p => p.years ? `Được cập nhật phần mềm khoảng ${p.years} năm` : 'Được cập nhật phần mềm lâu dài',
     screen: p => `Màn hình ${p.display}`,
     compact: p => `Nặng ${p.weight} g, dễ cầm một tay`
   };
@@ -115,7 +116,7 @@
   function recommend(s) {
     const w = weights(s);
     const [lo, hi] = range(s);
-    const pool = PHONES.filter(p => osOk(p, s));
+    const pool = PHONES.filter(p => osOk(p, s) && !(s.demo && p.real));
     const scored = pool.filter(p => rankable(p) && bestOffer(p)).map(p => ({ p, score: score(p, w), price: price(p) }));
     const top = scored.filter(x => x.price >= lo && x.price <= hi).sort((a, b) => b.score - a.score || a.price - b.price).slice(0, 3);
     const over = scored.filter(x => x.price > hi && x.price <= hi * 1.15).sort((a, b) => a.price - b.price).slice(0, 2);
@@ -126,7 +127,7 @@
   /* ================= khung trang ================= */
   const icon = d => `<svg class="ic" viewBox="0 0 24 24">${d}</svg>`;
   const phoneIcon = icon('<rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/>');
-  const active = { home: 0, quiz: 1, results: 1, detail: 1, compare: 2, criteria: 3 }[page];
+  const active = { home: 0, quiz: 1, results: 1, phones: 1, detail: 1, compare: 2, criteria: 3 }[page];
   const links = [['index.html', 'Trang chủ'], ['budget.html', 'Tư vấn chọn máy'], ['compare.html', 'Ma trận so sánh'], ['criteria.html', 'Tiêu chí đánh giá']];
   if (page !== 'home') document.body.classList.add('inner-page');
   document.body.insertAdjacentHTML('afterbegin', `
@@ -189,12 +190,13 @@
       else if (picked.length < max) picked.push(v);
       else toast('Đã chọn đủ 2 mục. Bỏ một mục trước khi chọn mục mới.', true);
       state[key] = picked;
+      state.demo = false;
       if (key === 'budget') { state.min = state.max = ''; $$('[data-field]').forEach(i => i.value = ''); }
       save(); render();
     }));
     $$('[data-field]').forEach(input => {
       input.value = state[input.dataset.field];
-      input.addEventListener('input', () => { state[input.dataset.field] = input.value.replace(/\D/g, ''); save(); render(); });
+      input.addEventListener('input', () => { state.demo = false; state[input.dataset.field] = input.value.replace(/\D/g, ''); save(); render(); });
     });
     $('#next').addEventListener('click', () => location.href = $('#next').dataset.href);
     render();
@@ -259,7 +261,7 @@
   }
   function openShare(ids) {
     const url = shareLink(ids);
-    const text = `Mình đang cân nhắc: ${ids.map(i => byId(i).name).join(', ')}. Xem giúp mình nhé (dữ liệu DEMO).`;
+    const text = `Mình đang cân nhắc: ${ids.map(i => byId(i).name).join(', ')}. Xem giúp mình nhé (giá chỉ để tham khảo).`;
     $('dialog')?.remove();
     document.body.insertAdjacentHTML('beforeend', `<dialog class="share">
       <h2>Chia sẻ cho người thân, bạn bè</h2>
@@ -298,11 +300,11 @@
   function card(x, s, { rank, over, readonly } = {}) {
     const p = x.p, o = bestOffer(p);
     return `<article class="phone${rank === 1 ? ' top' : ''}${over ? ' over' : ''}">
-      <div class="badges"><span class="pill">${over ? 'Vượt ngân sách ' + money(x.price - over) : rank ? 'Gợi ý số ' + rank : 'Kết quả tìm kiếm'}</span><span class="pill grey">DEMO</span></div>
-      <div class="ph">${phoneIcon}</div>
+      <div class="badges"><span class="pill">${over ? 'Vượt ngân sách ' + money(x.price - over) : rank ? 'Gợi ý số ' + rank : 'Kết quả tìm kiếm'}</span><span class="pill grey">${p.real ? 'THAM KHẢO' : 'DEMO'}</span></div>
+      <div class="ph"><img src="${p.img}" alt="${p.name}" loading="lazy"></div>
       <div class="title"><h3>${p.name}</h3>${x.score ? `<div class="score"><b>${x.score}</b><small>/100 phù hợp</small></div>` : ''}</div>
       <p class="price">${money(o[1])} · giá tham khảo</p>
-      <p class="meta">${p.ram} · ${p.os} · ${o[0]} (DEMO) · ${date(o[2])}</p>
+      <p class="meta">${p.ram} · ${p.os} · ${o[0]}${p.real ? '' : ' (DEMO)'} · ${date(o[2])}</p>
       <ul class="pros">${reasons(p, s).map(r => `<li>${r}</li>`).join('')}</ul>
       <p class="con">! Cần cân nhắc: ${p.con}</p>
       ${readonly ? '' : `<a class="btn primary" href="detail.html?id=${p.id}">Xem chi tiết</a>${addBtn(p.id)}`}
@@ -322,17 +324,18 @@
         main.innerHTML = `<p class="crumb"><a href="index.html">Trang chủ</a> / Tìm kiếm</p><h1>Kết quả cho “${esc(q)}” (${found.length})</h1>
           ${found.length ? `<div class="phones">${found.map(p => card({ p, price: price(p), score: rankable(p) ? score(p, weights(state)) : 0 }, state)).join('')}</div>`
             : '<p class="box">Không tìm thấy máy nào. Thử tên khác, ví dụ “Alpha”.</p>'}
-          <p style="margin-top:16px"><a class="btn outline" href="results.html">← Về gợi ý theo tiêu chí</a></p>`;
+          <p style="margin-top:16px"><a class="btn outline" href="results.html">← Về gợi ý theo tiêu chí</a> <a class="btn outline" href="phones.html">Xem tất cả điện thoại</a></p>`;
       } else {
         const why = !res.top.length ? `Không có máy ${state.os[0]} nào có giá ${lo ? 'từ ' + money(lo) + ' ' : ''}${hi < Infinity ? 'đến ' + money(hi) : 'trở lên'} trong dữ liệu mẫu.` : '';
         main.innerHTML = `<p class="crumb"><a href="index.html">Trang chủ</a> / <a href="review.html">Tư vấn</a> / Kết quả</p>
           <div class="head"><h1>${res.top.length ? res.top.length + ' điện thoại phù hợp nhất với bạn' : 'Chưa có máy phù hợp'}</h1>${res.top.length ? actions() : ''}</div>
-          <p class="meta">Xếp theo điểm phù hợp với tiêu chí bạn chọn · dữ liệu DEMO cập nhật ${date(window.DATA_DATE)}</p>
+          <p class="meta">Xếp theo điểm phù hợp với tiêu chí bạn chọn · giá tham khảo và dữ liệu DEMO, điểm do nhóm tự đánh giá</p>
           <section class="box"><div class="head"><h2>Tiêu chí của bạn</h2><a class="btn outline" href="review.html">Sửa tiêu chí</a></div>${criteria(state)}</section>
           ${why ? `<section class="box"><h2>Vì sao không có kết quả?</h2><p>${why}</p><p style="margin-top:12px">Gợi ý nới tiêu chí:</p><div class="share-actions"><a class="btn primary" href="budget.html">Tăng ngân sách</a><a class="btn outline" href="os.html">Chọn cả Android & iOS</a></div></section>` : ''}
           <div class="phones">${res.top.map((x, i) => card(x, state, { rank: i + 1 })).join('')}</div>
           ${res.over.length ? `<h2 class="sect">Ngoài ngân sách, để bạn tham khảo</h2><div class="phones">${res.over.map(x => card(x, state, { over: res.hi })).join('')}</div>` : ''}
           ${res.unranked.length ? `<p class="demo">Không xếp hạng vì thiếu trên 20% dữ liệu: ${res.unranked.map(p => p.name).join(', ')}.</p>` : ''}
+          <p style="margin-top:24px"><a class="btn outline" href="phones.html">Xem tất cả ${PHONES.length} điện thoại →</a></p>
           <section class="box" id="saved" hidden></section>`;
       }
       $('#chosen').textContent = `Đã chọn ${chosen.length}/3 máy${chosen.length ? ': ' + chosen.map(i => byId(i).name).join(', ') : ''}`;
@@ -365,9 +368,9 @@
     repaint = () => {
       $('#view').innerHTML = `<p class="crumb"><a href="index.html">Trang chủ</a> / <a href="results.html">Kết quả</a> / ${p.name}</p>
         <section class="box cols two">
-          <div class="ph tall">${phoneIcon}</div>
+          <figure><div class="ph tall"><img src="${p.img}" alt="${p.name}"></div><figcaption class="meta">${window.PHOTOS[p.id] ? `Ảnh: <a href="${esc(window.PHOTOS[p.id].source)}" target="_blank" rel="noopener">${esc(window.PHOTOS[p.id].author)}</a> · ${esc(window.PHOTOS[p.id].license)} · Wikimedia Commons` : 'Hình minh họa, không phải ảnh sản phẩm'}</figcaption></figure>
           <div>
-            <span class="pill grey">DEMO</span>
+            <span class="pill grey">${p.real ? 'THÔNG TIN THAM KHẢO' : 'DEMO'}</span>
             <h1>${p.name}</h1>
             <p class="meta">${p.ram} · ${p.os}</p>
             <p class="price">${money(price(p))} · giá tham khảo thấp nhất còn mới</p>
@@ -378,21 +381,41 @@
         </section>
         <section class="box"><h2>Thông số nói theo cách dùng</h2><table><thead><tr><th>Tiêu chí</th><th>Thông số</th><th>Ý nghĩa với bạn</th></tr></thead><tbody>${rows.map(r => `<tr><th>${r[0]}</th><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</tbody></table></section>
         <section class="box"><h2>Giá theo nhà bán</h2><p class="meta">Giá tham khảo, có thể thay đổi. Hệ thống không bán hàng và không nhận hoa hồng.</p>
-          <table><thead><tr><th>Nhà bán</th><th>Giá (DEMO)</th><th>Nguồn</th><th>Ngày cập nhật</th></tr></thead><tbody>${p.offers.map(o => `<tr><th>${o[0]}</th><td>${o[1] ? money(o[1]) : 'Chưa có giá'}</td><td>${o[1] ? 'Website nhà bán (mẫu)' : 'Chưa thu thập được'}</td><td>${o[2] ? date(o[2]) : '—'}${o[2] && isStale(o[2]) ? ' <span class="stale">Giá cũ hơn 7 ngày, không dùng tính điểm</span>' : ''}</td></tr>`).join('')}</tbody></table></section>`;
+          <table><thead><tr><th>Nhà bán</th><th>Giá ${p.real ? 'tham khảo' : '(DEMO)'}</th><th>Nguồn</th><th>Ngày cập nhật</th></tr></thead><tbody>${p.offers.map(o => `<tr><th>${o[0]}</th><td>${o[1] ? money(o[1]) : 'Chưa có giá'}</td><td>${o[1] ? (p.real ? 'Tra cứu web, chưa xác nhận với nhà bán' : 'Website nhà bán (mẫu)') : 'Chưa thu thập được'}</td><td>${o[2] ? date(o[2]) : '—'}${o[2] && isStale(o[2]) ? ' <span class="stale">Giá cũ hơn 7 ngày, không dùng tính điểm</span>' : ''}</td></tr>`).join('')}</tbody></table></section>`;
       bindShare(() => [p.id]);
     };
+    repaint();
+  }
+
+  /* ================= tất cả điện thoại ================= */
+  if (page === 'phones') {
+    const f = { brand: '', os: '', price: '', sort: 'up', q: '' };
+    const BANDS = { '1': [0, 5e6], '2': [5e6, 10e6], '3': [10e6, 15e6], '4': [15e6, Infinity] };
+    repaint = () => {
+      const w = weights(state);
+      const list = PHONES.filter(p => (!f.os || p.os === f.os)
+        && (!f.brand || (p.brand || 'demo') === f.brand)
+        && (!f.price || (price(p) >= BANDS[f.price][0] && price(p) < BANDS[f.price][1]))
+        && p.name.toLowerCase().includes(f.q.toLowerCase()))
+        .sort((a, b) => f.sort === 'up' ? price(a) - price(b) : price(b) - price(a));
+      $('#count').textContent = `${list.length} máy · đã chọn so sánh ${chosen.length}/3`;
+      $('#grid').innerHTML = list.length
+        ? list.map(p => card({ p, price: price(p), score: rankable(p) ? score(p, w) : 0 }, state).replace('Kết quả tìm kiếm', p.os)).join('')
+        : '<p class="box">Không có máy phù hợp với bộ lọc.</p>';
+    };
+    $$('[data-filter]').forEach(el => el.addEventListener('input', () => { f[el.dataset.filter] = el.value.trim(); repaint(); }));
     repaint();
   }
 
   /* ================= bảng so sánh ================= */
   const ROWS = {
     camera: ['Camera', p => p.cam, p => p.s.camera],
-    pin: ['Pin', p => p.battery ? `${p.battery.toLocaleString('vi-VN')} mAh · ~${num(p.days)} ngày` : '—', p => p.days && p.days * 1e5 + p.battery],
+    pin: ['Pin', p => p.battery ? `${p.battery.toLocaleString('vi-VN')} mAh${p.days ? ` · ~${num(p.days)} ngày` : ''}` : '—', p => p.battery],
     perf: ['Hiệu năng', p => p.chip, p => p.s.perf],
     support: ['Cập nhật phần mềm', p => p.years ? p.years + ' năm' : '—', p => p.years],
     screen: ['Màn hình', p => p.display, p => p.s.screen],
     compact: ['Trọng lượng', p => p.weight + ' g', p => -p.weight],
-    charge: ['Sạc', p => p.watt ? `${p.watt}W · ~${p.minutes} phút` : '—', p => p.watt],
+    charge: ['Sạc', p => p.watt ? `${p.watt}W${p.minutes ? ` · ~${p.minutes} phút` : ''}` : '—', p => p.watt],
     ram: ['RAM / bộ nhớ', p => p.ram, p => parseInt(p.ram) * 1000 + parseInt(p.ram.split('/')[1])],
     os: ['Hệ điều hành', p => p.os, () => null],
     price: ['Giá thấp nhất', p => `${money(price(p))} · ${date(bestOffer(p)[2])}`, p => -price(p)]
@@ -401,7 +424,7 @@
     const pri = s.priority.map(v => KEYS[v]);
     const order = [...pri, ...Object.keys(ROWS).filter(k => !pri.includes(k))];
     const w = weights(s);
-    return `<div class="scroll"><table class="compare"><thead><tr><th>Tiêu chí</th>${list.map(p => `<th><a href="detail.html?id=${p.id}">${p.name}</a><small>${money(price(p))} · ${rankable(p) ? score(p, w) + ' điểm' : 'không xếp hạng'}</small></th>`).join('')}</tr></thead><tbody>${order.map(k => {
+    return `<div class="scroll"><table class="compare"><thead><tr><th>Tiêu chí</th>${list.map(p => `<th><img class="thumb" src="${p.img}" alt=""><a href="detail.html?id=${p.id}">${p.name}</a><small>${money(price(p))} · ${rankable(p) ? score(p, w) + ' điểm' : 'không xếp hạng'}</small></th>`).join('')}</tr></thead><tbody>${order.map(k => {
       const [label, show, val] = ROWS[k];
       if (onlyDiff && new Set(list.map(show)).size === 1) return '';
       const vals = list.map(val);
@@ -416,7 +439,7 @@
     const best = f => [...list].sort((a, b) => f(b) - f(a))[0];
     const items = [
       ['Nếu chụp ảnh là số 1', best(p => p.s.camera || 0), p => `camera ${p.cam}`],
-      ['Nếu cần pin lâu', best(p => p.days || 0), p => `pin khoảng ${num(p.days)} ngày, sạc ${p.watt}W`],
+      ['Nếu cần pin lâu', best(p => p.battery || 0), p => `pin ${p.battery.toLocaleString('vi-VN')} mAh${p.watt ? `, sạc ${p.watt}W` : ''}`],
       ['Nếu muốn tiết kiệm', best(p => -price(p)), p => `giá ${money(price(p))}`]
     ];
     return `<div class="cols">${items.map(([t, p, f]) => `<div class="tile"><b>${t}</b>Chọn <a href="detail.html?id=${p.id}"><b class="inline">${p.name}</b></a>: ${f(p)}. Đổi lại: ${p.con}.</div>`).join('')}</div>`;
@@ -427,10 +450,10 @@
     repaint = () => {
       const list = chosen.map(byId);
       const rest = PHONES.filter(p => rankable(p) && !chosen.includes(p.id));
-      const picker = chosen.length < 3 ? `<section class="box"><h2>${list.length < 2 ? 'Chọn máy để so sánh (cần ít nhất 2, tối đa 3)' : 'Thêm máy thứ 3'}</h2><div class="picker">${rest.map(p => `<button type="button" class="btn outline" data-add="${p.id}">+ ${p.name.replace('Smartphone ', '')}</button>`).join('')}</div></section>` : '';
+      const picker = chosen.length < 3 ? `<section class="box"><h2>${list.length < 2 ? 'Chọn máy để so sánh (cần ít nhất 2, tối đa 3)' : 'Thêm máy thứ 3'}</h2><div class="picker">${rest.map(p => `<button type="button" class="btn outline" data-add="${p.id}"><img class="mini" src="${p.img}" alt="">+ ${p.name.replace('Smartphone ', '')}</button>`).join('')}</div></section>` : '';
       $('#view').innerHTML = `<p class="crumb"><a href="index.html">Trang chủ</a> / <a href="results.html">Kết quả</a> / So sánh</p>
         <div class="head"><h1>So sánh ${list.length || ''} điện thoại</h1>${list.length >= 2 ? actions() : ''}</div>
-        <p class="meta">Dòng tô xanh là máy tốt nhất ở tiêu chí đó. Tiêu chí bạn ưu tiên được đưa lên đầu. Dữ liệu DEMO.</p>
+        <p class="meta">Dòng tô xanh là máy tốt nhất ở tiêu chí đó. Tiêu chí bạn ưu tiên được đưa lên đầu. Dữ liệu tham khảo và DEMO.</p>
         ${list.length ? `<div class="picker" style="margin-top:16px">${list.map(p => `<button type="button" class="btn ghost" data-add="${p.id}">${p.name} ✕</button>`).join('')}</div>` : ''}
         ${list.length < 2 ? `<p class="box">Đã chọn ${list.length}/3 máy. Chọn thêm ít nhất ${2 - list.length} máy để xem bảng so sánh.</p>`
           : `<section class="box"><label class="toggle"><input type="checkbox" id="diff" ${onlyDiff ? 'checked' : ''}> Chỉ hiện điểm khác biệt</label>${table(list, state, onlyDiff)}</section>
@@ -455,7 +478,7 @@
       const list = ids.map(byId), w = weights(s);
       $('#view').innerHTML = `<span class="pill">Được chia sẻ với bạn</span>
         <h1>${ids.length > 1 ? ids.length + ' điện thoại đang được cân nhắc' : list[0].name}</h1>
-        <p class="meta">Bạn đang xem bản chỉ đọc. Dữ liệu DEMO, không phải giá thị trường.</p>
+        <p class="meta">Bạn đang xem bản chỉ đọc. Giá chỉ để tham khảo.</p>
         <section class="box"><h2>Tiêu chí của người gửi</h2>${criteria(s)}</section>
         <div class="phones">${list.map((p, i) => card({ p, price: price(p), score: rankable(p) ? score(p, w) : 0 }, s, { rank: i + 1, readonly: true })).join('')}</div>
         ${list.length > 1 ? `<section class="box"><h2>Điểm khác biệt</h2>${table(list, s, true)}</section>` : ''}

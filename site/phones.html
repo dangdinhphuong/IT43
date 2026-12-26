@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1280">
+<link rel="icon" href="data:,">
+<title>Tất cả điện thoại · Chọn Máy Thông Minh</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="phones">
+<main class="wide">
+  <p class="crumb"><a href="index.html">Trang chủ</a> / Tất cả điện thoại</p>
+  <div class="head"><h1>Tất cả điện thoại</h1><a class="btn primary" href="compare.html">Sang bảng so sánh →</a></div>
+  <div class="filters">
+    <input data-filter="q" placeholder="Tìm theo tên..." aria-label="Tìm theo tên">
+    <select data-filter="brand" aria-label="Hãng"><option value="">Mọi hãng</option><option>Apple</option><option>Samsung</option><option>Xiaomi</option><option>OPPO</option><option>vivo</option><option value="demo">Máy DEMO</option></select>
+    <select data-filter="os" aria-label="Hệ điều hành"><option value="">Mọi hệ điều hành</option><option value="Android">Android</option><option value="iOS">iOS</option></select>
+    <select data-filter="price" aria-label="Khoảng giá"><option value="">Mọi mức giá</option><option value="1">Dưới 5 triệu</option><option value="2">5 - 10 triệu</option><option value="3">10 - 15 triệu</option><option value="4">Trên 15 triệu</option></select>
+    <select data-filter="sort" aria-label="Sắp xếp"><option value="up">Giá thấp đến cao</option><option value="down">Giá cao đến thấp</option></select>
+    <span id="count"></span>
+  </div>
+  <p class="demo">Máy nhãn THAM KHẢO: thông số tham khảo, giá tra trên web ngày 26/12/2026 và có thể đã thay đổi. Máy nhãn DEMO là dữ liệu giả định. Một số máy có ảnh chụp thật (<a href="credits.html"><u>nguồn ảnh</u></a>), còn lại là hình minh họa.</p>
+  <div class="phones" id="grid"></div>
+</main>
+<script src="data.js"></script>
+<script src="photos.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
