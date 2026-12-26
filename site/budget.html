@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1280">
+<link rel="icon" href="data:,">
+<title>Bước 1 Ngân sách · Chọn Máy Thông Minh</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="quiz" data-step="1">
+<main class="wrap">
+  <div id="progress"></div>
+  <section class="card">
+    <h1>Bạn dự định chi bao nhiêu cho điện thoại?</h1>
+    <p class="sub">Chọn khoảng ngân sách phù hợp để khoanh vùng gợi ý. Bạn có thể thay đổi ở bước Xem lại.</p>
+    <div class="opts four" data-group="budget" data-max="1">
+      <button type="button" class="opt" data-v="Dưới 5 triệu VNĐ"><strong>Dưới 5 triệu VNĐ</strong><span class="desc">Phổ thông, tác vụ cơ bản hằng ngày.</span></button>
+      <button type="button" class="opt" data-v="5 - 10 triệu VNĐ"><strong>5 - 10 triệu VNĐ</strong><span class="desc">Tầm trung, cân bằng nhu cầu sử dụng.</span></button>
+      <button type="button" class="opt" data-v="10 - 15 triệu VNĐ"><strong>10 - 15 triệu VNĐ</strong><span class="desc">Cận cao cấp, thêm lựa chọn cấu hình.</span></button>
+      <button type="button" class="opt" data-v="Trên 15 triệu VNĐ"><strong>Trên 15 triệu VNĐ</strong><span class="desc">Ngân sách cho phân khúc cao cấp.</span></button>
+    </div>
+    <div class="custom">
+      <b>Hoặc tự nhập khoảng giá cụ thể (VNĐ)</b>
+      <div class="fields">
+        <label>Giá tối thiểu (MIN)<input type="text" inputmode="numeric" data-field="min" placeholder="Chưa nhập giá tối thiểu"></label>
+        <label>Giá tối đa (MAX)<input type="text" inputmode="numeric" data-field="max" placeholder="Chưa nhập giá tối đa"></label>
+      </div>
+      <p class="hint" id="custom-note">Chưa dùng khoảng giá tùy chỉnh. Nếu nhập, MAX là bắt buộc (2 đến 60 triệu), MIN có thể để trống. Khoảng tùy chỉnh thay cho khoảng giá có sẵn.</p>
+    </div>
+    <div class="info"><div><b>Đang chọn: <span data-picked></span></b>Chọn đúng 1 khoảng ngân sách trước khi tiếp tục. Lựa chọn này chỉ minh họa luồng khảo sát mới; được dùng để lọc danh sách máy mẫu.</div></div>
+    <div class="actions">
+      <a class="btn ghost" href="index.html">Trang chủ</a>
+      <span class="next-hint">Tiếp theo: Nhu cầu</span>
+      <button class="btn primary" id="next" data-href="needs.html">Tiếp tục (Bước 2) <span>→</span></button>
+    </div>
+  </section>
+  <p class="under">Hệ thống hỗ trợ ra quyết định · Không yêu cầu thông tin cá nhân.</p>
+</main>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1280">
+<link rel="icon" href="data:,">
+<title>Bước 3 Ưu tiên · Chọn Máy Thông Minh</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="quiz" data-step="3">
+<main class="wrap">
+  <div id="progress"></div>
+  <section class="card">
+    <h1>Điều gì quan trọng nhất với bạn?</h1>
+    <p class="sub">Không có chiếc máy tốt nhất ở mọi mặt. Chọn điều bạn muốn ưu tiên khi cân nhắc giữa các phương án.</p>
+    <div class="info"><div><b>1 ưu tiên chính bắt buộc · Tối đa 1 ưu tiên phụ</b>Chọn chính trước, sau đó có thể thêm 1 lựa chọn phụ khác. Muốn đổi lựa chọn, bỏ mục cũ trước; không chọn quá 2 mục.</div></div>
+    <div class="opts" data-group="priority" data-max="2">
+      <button type="button" class="opt" data-v="Pin & Thời lượng sử dụng"><strong>Pin & Thời lượng sử dụng</strong><span class="desc">Ưu tiên dùng lâu, ít gián đoạn vì cần sạc.</span></button>
+      <button type="button" class="opt" data-v="Độ bền & Hỗ trợ lâu dài"><strong>Độ bền & Hỗ trợ lâu dài</strong><span class="desc">Quan tâm độ bền và vòng đời hỗ trợ phần mềm.</span></button>
+      <button type="button" class="opt" data-v="Camera & Chất lượng ảnh"><strong>Camera & Chất lượng ảnh</strong><span class="desc">Quan tâm chất lượng ảnh và khả năng quay video.</span></button>
+      <button type="button" class="opt" data-v="Hiệu năng & Đa nhiệm"><strong>Hiệu năng & Đa nhiệm</strong><span class="desc">Ưu tiên thao tác mượt và xử lý nhiều tác vụ.</span></button>
+      <button type="button" class="opt" data-v="Màn hình & Hiển thị"><strong>Màn hình & Hiển thị</strong><span class="desc">Quan tâm khả năng hiển thị và trải nghiệm xem.</span></button>
+      <button type="button" class="opt" data-v="Gọn nhẹ & Dễ sử dụng"><strong>Gọn nhẹ & Dễ sử dụng</strong><span class="desc">Cầm nắm thoải mái, thao tác đơn giản mỗi ngày.</span></button>
+    </div>
+    <div class="summary" id="summary"></div>
+    <p class="rule">Điều kiện tiếp tục: có đúng 1 ưu tiên chính và không quá 1 ưu tiên phụ. Nếu chưa chọn chính, hãy chọn 1 mục để tiếp tục.</p>
+    <div class="actions">
+      <a class="btn ghost" href="needs.html">Quay lại</a>
+      <span class="next-hint">Tiếp theo: Hệ điều hành</span>
+      <button class="btn primary" id="next" data-href="os.html">Tiếp tục (Bước 4) <span>→</span></button>
+    </div>
+  </section>
+  <p class="under">Hệ thống hỗ trợ ra quyết định · Không yêu cầu thông tin cá nhân.</p>
+</main>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

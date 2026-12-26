@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1280">
+<link rel="icon" href="data:,">
+<title>Bước 4 Hệ điều hành · Chọn Máy Thông Minh</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="quiz" data-step="4">
+<main class="wrap">
+  <div id="progress"></div>
+  <section class="card">
+    <h1>Bạn muốn sử dụng hệ điều hành nào?</h1>
+    <p class="sub">Chọn hệ sinh thái quen thuộc, hoặc giữ cả hai để cân nhắc nhiều phương án. Cho biết thêm người sẽ sử dụng máy.</p>
+    <div class="opts" data-group="os" data-max="1">
+      <button type="button" class="opt" data-v="Android"><strong>Android</strong><span class="desc">Ưu tiên hệ sinh thái Android.</span></button>
+      <button type="button" class="opt" data-v="iOS (iPhone)"><strong>iOS (iPhone)</strong><span class="desc">Ưu tiên hệ sinh thái Apple.</span></button>
+      <button type="button" class="opt" data-v="Cả Android & iOS"><strong>Cả Android & iOS</strong><span class="desc">Không giới hạn hệ điều hành.</span></button>
+    </div>
+    <b class="users-title">Người sử dụng chính</b>
+    <div class="users">
+      <button type="button" class="user" data-v="Bản thân · Đi làm" data-note=" · Đi làm"><b>Bản thân</b><span></span></button>
+      <button type="button" class="user" data-v="Bố mẹ / Lớn tuổi" data-note=""><b>Bố mẹ / Lớn tuổi</b><span></span></button>
+    </div>
+    <div class="info"><div><b>Đã chọn: <span data-picked></span></b>Chọn đúng 1 phương án hệ điều hành. Nếu chưa có sở thích, chọn “Cả Android & iOS” để không giới hạn phạm vi gợi ý.</div></div>
+    <div class="actions">
+      <a class="btn ghost" href="priority.html">Quay lại</a>
+      <span class="next-hint">Tiếp theo: Xem lại</span>
+      <button class="btn primary" id="next" data-href="review.html">Tiếp tục (Bước 5) <span>→</span></button>
+    </div>
+  </section>
+  <p class="under">Hệ thống hỗ trợ ra quyết định · Không yêu cầu thông tin cá nhân.</p>
+</main>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

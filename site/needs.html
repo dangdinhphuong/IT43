@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1280">
+<link rel="icon" href="data:,">
+<title>Bước 2 Nhu cầu · Chọn Máy Thông Minh</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="quiz" data-step="2">
+<main class="wrap">
+  <div id="progress"></div>
+  <section class="card">
+    <h1>Mục đích sử dụng chính của bạn là gì?</h1>
+    <p class="sub">Cho biết cách bạn dùng điện thoại hằng ngày. Phân biệt nhu cầu chính và nhu cầu phụ để gợi ý có trọng tâm.</p>
+    <div class="info"><div><b>1 nhu cầu chính bắt buộc · Tối đa 1 nhu cầu phụ</b>Chọn chính trước, sau đó có thể thêm 1 lựa chọn phụ khác. Muốn đổi lựa chọn, bỏ mục cũ trước; không chọn quá 2 mục.</div></div>
+    <div class="opts" data-group="needs" data-max="2">
+      <button type="button" class="opt" data-v="Làm việc & Đa nhiệm"><strong>Làm việc & Đa nhiệm</strong><span class="desc">Email, tài liệu, họp trực tuyến và nhiều ứng dụng.</span></button>
+      <button type="button" class="opt" data-v="Chụp ảnh & Quay video"><strong>Chụp ảnh & Quay video</strong><span class="desc">Ghi lại khoảnh khắc, chụp ảnh và sáng tạo nội dung.</span></button>
+      <button type="button" class="opt" data-v="Chơi game & Đồ họa"><strong>Chơi game & Đồ họa</strong><span class="desc">Chơi game, xử lý đồ họa và giải trí hiệu năng cao.</span></button>
+      <button type="button" class="opt" data-v="Di chuyển & Dùng liên tục"><strong>Di chuyển & Dùng liên tục</strong><span class="desc">Liên lạc, bản đồ và sử dụng thường xuyên ngoài trời.</span></button>
+      <button type="button" class="opt" data-v="Tác vụ cơ bản & Nghe gọi"><strong>Tác vụ cơ bản & Nghe gọi</strong><span class="desc">Gọi điện, nhắn tin và ứng dụng hằng ngày.</span></button>
+      <div class="aside"><b>1 chính + 1 phụ</b><p>Chỉ lựa chọn chính là bắt buộc. Bạn có thể tiếp tục mà không chọn phụ.</p></div>
+    </div>
+    <div class="summary" id="summary"></div>
+    <p class="rule">Điều kiện tiếp tục: có đúng 1 nhu cầu chính và không quá 1 nhu cầu phụ. Nếu chưa chọn chính, hãy chọn 1 mục để tiếp tục.</p>
+    <div class="actions">
+      <a class="btn ghost" href="budget.html">Quay lại</a>
+      <span class="next-hint">Tiếp theo: Ưu tiên</span>
+      <button class="btn primary" id="next" data-href="priority.html">Tiếp tục (Bước 3) <span>→</span></button>
+    </div>
+  </section>
+  <p class="under">Hệ thống hỗ trợ ra quyết định · Không yêu cầu thông tin cá nhân.</p>
+</main>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

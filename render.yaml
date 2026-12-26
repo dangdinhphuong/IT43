@@ -1,0 +1,5 @@
+services:
+  - type: web
+    name: chon-may-thong-minh-it43
+    runtime: static
+    staticPublishPath: ./site
